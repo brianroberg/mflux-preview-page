@@ -1,3 +1,7 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "mflux-preview-page"
 version = "0.1.0"
@@ -8,12 +12,19 @@ dependencies = [
     "watchdog>=4.0",
 ]
 
+[project.scripts]
+mflux-preview-page = "generate:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
     "pytest-playwright>=0.7",
     "ruff>=0.9",
 ]
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+only-include = ["generate.py"]
 
 [tool.ruff]
 line-length = 100

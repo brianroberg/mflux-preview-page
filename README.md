@@ -17,11 +17,13 @@ A CLI tool that generates a static HTML page for evaluating preview images produ
 
 ## Installation
 
+Install as a global CLI tool with uv:
+
 ```sh
-git clone https://github.com/your-username/mflux-preview-page.git
-cd mflux-preview-page
-uv sync
+uv tool install git+https://github.com/brianroberg/mflux-preview-page.git
 ```
+
+This makes `mflux-preview-page` available as a command you can run from any directory.
 
 ## Image filename format
 
@@ -51,16 +53,24 @@ Files that don't match this pattern are silently ignored.
 
 ### Generate once
 
+From your training output directory:
+
 ```sh
-uv run python generate.py /path/to/images
+mflux-preview-page
 ```
 
-This scans the directory, parses the filenames, and writes an `index.html` file into the same directory. Open it in a browser to view the grid.
+Or point it at a directory:
+
+```sh
+mflux-preview-page /path/to/training/output
+```
+
+This scans the directory for matching PNG files, parses the filenames, and writes an `index.html` into that directory. Open it in a browser to view the grid.
 
 ### Watch for changes
 
 ```sh
-uv run python generate.py /path/to/images --watch
+mflux-preview-page --watch
 ```
 
 Generates the page and then monitors the directory for added, modified, or removed `.png` files. The page is regenerated automatically on each change. Press `Ctrl+C` to stop.
@@ -68,7 +78,7 @@ Generates the page and then monitors the directory for added, modified, or remov
 ### CLI reference
 
 ```
-Usage: generate.py [OPTIONS] [DIRECTORY]
+Usage: mflux-preview-page [OPTIONS] [DIRECTORY]
 ```
 
 | Option | Short | Default | Description |
@@ -82,13 +92,13 @@ Usage: generate.py [OPTIONS] [DIRECTORY]
 
 ```sh
 # Generate in the current directory
-uv run python generate.py
+mflux-preview-page
 
-# Generate from a specific directory with a custom output filename
-uv run python generate.py ./training_output -o preview.html
+# Point at a specific directory with a custom output filename
+mflux-preview-page ./training_output -o preview.html
 
 # Watch mode for a long training run
-uv run python generate.py ./training_output --watch
+mflux-preview-page --watch
 ```
 
 ## Development
@@ -96,6 +106,8 @@ uv run python generate.py ./training_output --watch
 ### Setup
 
 ```sh
+git clone https://github.com/brianroberg/mflux-preview-page.git
+cd mflux-preview-page
 uv sync
 uv run playwright install chromium
 ```
