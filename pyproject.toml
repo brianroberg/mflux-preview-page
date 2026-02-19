@@ -1,0 +1,22 @@
+[project]
+name = "mflux-preview-page"
+version = "0.1.0"
+description = "Generate a static preview grid page for LoRA training images"
+requires-python = ">=3.14"
+dependencies = [
+    "click>=8.1",
+    "watchdog>=4.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-playwright>=0.7",
+    "ruff>=0.9",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
