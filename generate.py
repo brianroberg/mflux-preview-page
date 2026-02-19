@@ -2,6 +2,7 @@ import html
 import json
 import os
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -49,6 +50,23 @@ def build_grid(filenames: list[str]) -> GridData:
         labels=sorted(labels_set),
         cells=cells,
     )
+
+
+class DebouncedCallback:
+    """Coalesce rapid calls into a single invocation after a quiet period."""
+
+    def __init__(self, callback, delay=0.5):
+        self._callback = callback
+        self._delay = delay
+        self._timer = None
+        self._lock = threading.Lock()
+
+    def trigger(self):
+        with self._lock:
+            if self._timer is not None:
+                self._timer.cancel()
+            self._timer = threading.Timer(self._delay, self._callback)
+            self._timer.start()
 
 
 def generate_html(grid: GridData) -> str:
@@ -239,12 +257,16 @@ def main(directory: Path, output: Path, watch: bool) -> None:
         from watchdog.events import FileSystemEventHandler
         from watchdog.observers import Observer
 
+        def regenerate():
+            scan_and_generate(directory, output)
+            click.echo(f"Regenerated {output}")
+
+        debounced = DebouncedCallback(regenerate, delay=0.5)
+
         class Handler(FileSystemEventHandler):
             def on_any_event(self, event):
                 if event.src_path.endswith(".png"):
-                    click.echo(f"Change detected: {event.src_path}")
-                    scan_and_generate(directory, output)
-                    click.echo(f"Regenerated {output}")
+                    debounced.trigger()
 
         observer = Observer()
         observer.schedule(Handler(), str(directory), recursive=False)

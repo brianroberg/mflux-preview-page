@@ -1,4 +1,7 @@
+import time
+
 from generate import (
+    DebouncedCallback,
     GridData,
     build_grid,
     clean_label,
@@ -149,3 +152,37 @@ def test_scan_and_generate_custom_output_path(tmp_path):
 
     assert output.exists()
     assert "Full Length" in output.read_text()
+
+
+def test_debounced_callback_fires_after_delay():
+    calls = []
+    debounced = DebouncedCallback(lambda: calls.append(1), delay=0.1)
+    debounced.trigger()
+    assert calls == [], "Should not fire immediately"
+    time.sleep(0.2)
+    assert calls == [1], "Should fire once after delay"
+
+
+def test_debounced_callback_coalesces_rapid_triggers():
+    calls = []
+    debounced = DebouncedCallback(lambda: calls.append(1), delay=0.15)
+    # Fire 5 times in rapid succession
+    for _ in range(5):
+        debounced.trigger()
+        time.sleep(0.02)
+    # Wait for the debounce to settle
+    time.sleep(0.3)
+    assert calls == [1], f"Expected 1 call, got {len(calls)}"
+
+
+def test_debounced_callback_fires_again_after_settling():
+    calls = []
+    debounced = DebouncedCallback(lambda: calls.append(1), delay=0.1)
+    # First burst
+    debounced.trigger()
+    time.sleep(0.2)
+    assert calls == [1]
+    # Second burst after settling
+    debounced.trigger()
+    time.sleep(0.2)
+    assert calls == [1, 1]
